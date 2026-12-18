@@ -7,7 +7,7 @@ import sys
 root = Path(__file__).resolve().parents[1]
 src = (root / ".github/workflows/build.yml").read_text(encoding="utf-8")
 files = [
-    ["tools/build_importer.sh", "tests/RuCheck.csproj", "tests/RuCheck.cs", "tools/check_ru.py"],
+    ["tools/build_importer.sh", "tools/importer-cli.patch", "tests/RuCheck.csproj", "tests/RuCheck.cs", "tools/check_ru.py"],
     ["tools/prepare_android.sh", "tools/patch_apk.py", "tools/Welcome.smali",
      "Config/DefaultEngine.ini", "Config/DefaultDeviceProfiles.ini", "Config/DefaultScalability.ini",
      "tools/sign_build.sh", "tests/verify_apk.py"]

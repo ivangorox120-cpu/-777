@@ -1,0 +1,54 @@
+{
+  "package": "com.refluxplayer.app",
+  "version": "0.2.2",
+  "launcher": "com.epicgames.unreal.SplashActivity",
+  "ue": "5.8.4",
+  "source_sha256": "c1f3dc59039b6a4d00b89b738239ba7d548dc01ad7a2cdde563b92d6334bfd5c",
+  "modified": [
+    "assets/main.obb.png",
+    "classes13.dex",
+    "classes15.dex"
+  ],
+  "unchanged_entries": 566,
+  "graphics": {
+    "overlay": "DrunkenGoddess/Content/Paks/DrunkenGoddess-Android_ASTC_1_P.pak",
+    "files": [
+      "DrunkenGoddess/Config/Android/AndroidDeviceProfiles.ini",
+      "DrunkenGoddess/Config/Android/AndroidEngine.ini",
+      "DrunkenGoddess/Config/Android/AndroidScalability.ini"
+    ],
+    "base_pak_sha256": "e73b96fafcd3f2a8ccfb9ca6f0a02d271976561fe8aa8b39d6936859f2268964",
+    "overlay_sha256": "bbca9349ce45ce8b6fef8b8fbc3b008a650fedc4d093169d4c404ed58e1fa770"
+  },
+  "temporary_key": true,
+  "certificate_sha256": "efafacecaf1b600d12be94a37289a9fffc02f94ad1d8f83cfd6d5f5ed195d846",
+  "apk_sha256": "235da103791cbba6bc88caaf94308aab853e5273300c51673f847f5bce6cceb5",
+  "zipalign": "ok",
+  "signature": "ok",
+  "device_test": "not run",
+  "input_static": {
+    "android_imports": [
+      "AMotionEvent_getPointerId",
+      "AMotionEvent_getPointerCount",
+      "AMotionEvent_getAction"
+    ],
+    "ui_json_files": 4,
+    "button_nodes": 12,
+    "offscreen_at_load": [
+      "DG_Pick/B0",
+      "DG_Pick/B1",
+      "DG_Pick/B2",
+      "DG_Pick/B3",
+      "DG_Pick/B4",
+      "DG_Pick/B5",
+      "DG_Pick/B6",
+      "DG_Pick/B7",
+      "DG_Pick/B8",
+      "DG_Pick/B9",
+      "DG_Pick/B10",
+      "DG_Pick/B11"
+    ],
+    "multi_touch_runtime": "not tested",
+    "interactive_bounds": "not tested"
+  }
+}

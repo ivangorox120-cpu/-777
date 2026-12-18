@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           git clone --depth 1 --branch v0.2.2 https://github.com/Hector6729/reflux-player.git upstream
           test "$(git -C upstream rev-parse HEAD)" = "6ae4144a93dbb8fd9de43f53b3a29e859fdc4fdd2a9a4f67222b2c3df192aca5"
-      - name: Publish CLI and build native Linux x64 ASTC encoder
+      - name: Publish Linux CLI, check help and empty input, build and test ASTC
         run: bash tools/build_importer.sh upstream cli
       - name: Check the real importer with a synthetic localized table and a sample font
         shell: bash

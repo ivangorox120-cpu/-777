@@ -1,0 +1,21 @@
+--- a/Importer/Import.cs
++++ b/Importer/Import.cs
+@@ -13,4 +13,11 @@
+     {
+         string? Opt(string n) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
++        // GusiGame Linux CLI change. Accept --help without a network check or an input prompt.
++        if (args.Contains("--help"))
++        {
++            Console.WriteLine("Reflux Importer " + Version + " (Linux x64)");
++            Console.WriteLine("Usage: dotnet RefluxImporter.dll [import] [--game <folder>] [--phone] [--out <folder>] [--no-copy] [--no-update-check]");
++            return 0;
++        }
+         bool phone = args.Contains("--phone");
+         Console.WriteLine($"Reflux Importer {Version}: makes the data pack for Reflux Player from your own copy of the game.");
+@@ -73,4 +80,6 @@
+     static string? Root(string f)
+     {
++        // GusiGame Linux CLI change. Handle empty input and EOF as an invalid folder.
++        if (string.IsNullOrWhiteSpace(f)) return null;
+         for (var d = new DirectoryInfo(f); d != null; d = d.Parent)
+             if (Directory.Exists(Path.Combine(d.FullName, Inner, "Content/Paks"))) return d.FullName;
