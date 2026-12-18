@@ -63,7 +63,7 @@ public class AlertDialog extends Dialog {
         private final AlertDialog dialog=new AlertDialog();
         public Builder(Context c,int theme){}
         public Builder setTitle(CharSequence s){assert s.toString().contains("Hector6729"); return this;}
-        public Builder setMessage(CharSequence s){assert s.toString().contains("GusiGame");return this;}
+        public Builder setMessage(CharSequence s){assert s.toString().equals("ЭТОТ ПОРТ БЫЛ СДЕЛАН С ЛЮБОВЬЮ ОТ GusiGame");return this;}
         public Builder setCancelable(boolean v){dialog.cancelable=v;return this;}
         public Builder setPositiveButton(CharSequence s,DialogInterface.OnClickListener l){
             assert s.toString().equals("Подписаться на канал"); dialog.pos=l;return this;}

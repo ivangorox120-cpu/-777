@@ -1,6 +1,6 @@
 name: GusiGame Android
 on:
-  # Bootstrap only on the first workflow commit. Subsequent builds are manual.
+  # Building after edits to this workflow uses the public APK and a temporary key.
   push:
     branches: [main]
     paths: ['.github/workflows/build.yml']
@@ -28,7 +28,6 @@ permissions:
 
 jobs:
   importer:
-    if: github.event_name == 'workflow_dispatch' || github.event.before == '33f6769d7179a5401f5f0d3c9be2083be0eae66b'
     name: .NET 10 importer + ASTC + RU tests
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -68,7 +67,6 @@ jobs:
           retention-days: 14
 
   android:
-    if: github.event_name == 'workflow_dispatch' || github.event.before == '33f6769d7179a5401f5f0d3c9be2083be0eae66b'
     name: Signed Android APK
     runs-on: ubuntu-24.04
     timeout-minutes: 20

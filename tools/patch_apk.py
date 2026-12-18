@@ -193,7 +193,7 @@ def build_dex(work, apk, name, jar):
     with zipfile.ZipFile(out) as z:
         changes = {x: z.read(x) for x in [original, extra]}
     for text in ("https://t.me/GusiGame_TG", "Подписаться на канал", "Пропустить",
-                 "ЭТА СБОРКА СДЕЛАНА С ЛЮБОВЬЮ ОТ GusiGame", "android.intent.action.VIEW"):
+                 "ЭТОТ ПОРТ БЫЛ СДЕЛАН С ЛЮБОВЬЮ ОТ GusiGame", "android.intent.action.VIEW"):
         require(text.encode() in changes[extra], "Bad DEX string " + text)
     require(HELPER.encode() in changes[original] and HELPER.encode() in changes[extra], "Broken class link")
     return changes
