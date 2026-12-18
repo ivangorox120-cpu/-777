@@ -17,6 +17,10 @@ jobs:
     name: APK on Android 11 (no game data)
     runs-on: ubuntu-24.04
     timeout-minutes: 14
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+      ANDROID_EMULATOR_HOME: /home/runner/.android
+      ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
       - name: Checkout UI test
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -54,7 +58,14 @@ jobs:
             if "$sdk/sdkmanager" --install "$image" "emulator" "platform-tools" > "$RUNNER_TEMP/sdk.log"; then break; fi
             sleep 3
           done
-          echo no | "$sdk/avdmanager" create avd --force -n dialog -k "$image" -d pixel_4
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd="$ANDROID_AVD_HOME/dialog.avd"
+          echo no | "$sdk/avdmanager" create avd --force -n dialog -k "$image" -d pixel_4 -p "$avd"
+          test -e "$avd/config.ini"
+          if [[ ! -s "$ANDROID_AVD_HOME/dialog.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$avd" > "$ANDROID_AVD_HOME/dialog.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds
       - name: Install original CI artifact and check the visible dialog
         shell: bash
         run: |
@@ -74,6 +85,7 @@ jobs:
           adb shell svc wifi disable
           adb shell svc data disable
           adb shell input keyevent 82
+          adb shell wm dismiss-keyguard || true
           adb shell wm size 1080x2400
           adb shell wm density 420
           for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
