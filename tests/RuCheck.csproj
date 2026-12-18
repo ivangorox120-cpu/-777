@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RefluxSrc)/Importer/Importer.csproj" Aliases="upstream" />
+    <Compile Include="$(RefluxSrc)/Importer/Data/TextData.cs" Link="TextData.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+{
+  "tables": 1,
+  "rows": 3,
+  "required_codepoints": 32,
+  "covered_by_font": {
+    "Fixture.ttf": 32
+  },
+  "error_count": 0,
+  "warning_count": 0,
+  "errors": [],
+  "warnings": []
+}
