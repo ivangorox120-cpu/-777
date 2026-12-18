@@ -2,7 +2,7 @@ name: Check Android welcome dialog
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/test-window.yml']
+    paths: ['.github/workflows/test-window.yml', 'tests/android_window.py']
   workflow_dispatch:
     inputs:
       build_run:
@@ -66,7 +66,7 @@ jobs:
             printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$avd" > "$ANDROID_AVD_HOME/dialog.ini"
           fi
           "$ANDROID_HOME/emulator/emulator" -list-avds
-      - name: Install original CI artifact and check the visible dialog
+      - name: Check the installed APK, 48 dp touch targets and a tap near the edge of Skip
         shell: bash
         run: |
           set -euo pipefail

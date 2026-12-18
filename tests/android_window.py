@@ -73,6 +73,7 @@ def run(apk):
     a, b = (item["px"] for item in rects.values())
     require(a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1], "Overlapping buttons")
     print("Buttons:", json.dumps(rects, ensure_ascii=False))
+    require(all(min(rect["dp"]) >= 48 for rect in rects.values()), "Smaller than 48 dp")
     sh("input", "keyevent", "KEYCODE_BACK")
     read_dialog(package, 2)
     sh("input", "tap", 32, 90)
@@ -82,7 +83,11 @@ def run(apk):
         log = adb("logcat", "-d", "-s", "ActivityTaskManager:I", "ActivityManager:I")
         return [line for line in log.splitlines() if "START " in line]
     require(not any(start_tag in line for line in transitions()), "Game started before skip")
-    sh("input", "tap", (a[0]+a[2])//2, (a[1]+a[3])//2)
+    # Check a point just inside the edge of Skip farthest from the other button.
+    inset = max(1, round(4*dpi/160))
+    x = a[0]+inset if a[0] < b[0] else a[2]-inset
+    y = (a[1]+a[3])//2
+    sh("input", "tap", x, y)
     for _ in range(20):
         jumps = transitions()
         if any(start_tag in line for line in jumps):
@@ -91,7 +96,7 @@ def run(apk):
     require(sum(start_tag in line for line in jumps) == 1, "Expected one handoff to GameActivity")
     require(not any("android.intent.action.VIEW" in line for line in jumps), "Skip opened external app")
     report = dict(sha256=digest, api=sh("getprop","ro.build.version.sdk"), density=dpi,
-                  buttons=rects, back_ignored=True, outside_ignored=True, skip_to_game_activity=True,
+                  buttons=rects, skip_edge_tap_px=[x,y], back_ignored=True, outside_ignored=True, skip_to_game_activity=True,
                   game_data=False, tests_in_3d=False)
     (out/"dialog.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n")
     print("OK: dialog text, hit bounds, Back, outside tap, Skip and Activity transition")
