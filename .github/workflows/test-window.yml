@@ -1,0 +1,91 @@
+name: Check Android welcome dialog
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-window.yml']
+  workflow_dispatch:
+    inputs:
+      build_run:
+        type: string
+        required: false
+        description: "Номер запуска из адреса /actions/runs/… или оставь пустым для последней успешной сборки"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  dialog:
+    name: APK on Android 11 (no game data)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - name: Checkout UI test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Get the signed artifact from this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_RUN: ${{ inputs.build_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$BUILD_RUN" ]]; then
+            BUILD_RUN="$(gh run list --workflow=build.yml --branch=main --status=success --limit=1 --json databaseId --jq '.[0].databaseId')"
+          fi
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          info="$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN")"
+          jq -e --arg repo "$GH_REPO" '.head_repository.full_name == $repo and .head_branch == "main" and .path == ".github/workflows/build.yml" and .conclusion == "success" and (.event == "push" or .event == "workflow_dispatch")' <<<"$info" >/dev/null
+          echo "Checking build $BUILD_RUN"
+          name="$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN/artifacts" --jq '[.artifacts[] | select(.expired==false and (.name | startswith("GusiGame-Android-")))] | max_by(.created_at) | .name')"
+          [[ "$name" =~ ^GusiGame-Android-(optimized|stock)-(test|keystore)-[0-9]+-[0-9]+$ ]]
+          gh run download "$BUILD_RUN" --name "$name" --dir package
+          (cd package && sha256sum --check SHA256SUMS.txt)
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs package/*.apk
+      - name: Provision Google Android system image with ARM translation
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          image='system-images;android-30;google_apis;x86_64'
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          for attempt in 1 2 3; do
+            if "$sdk/sdkmanager" --install "$image" "emulator" "platform-tools" > "$RUNNER_TEMP/sdk.log"; then break; fi
+            sleep 3
+          done
+          echo no | "$sdk/avdmanager" create avd --force -n dialog -k "$image" -d pixel_4
+      - name: Install original CI artifact and check the visible dialog
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd dialog -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -no-metrics -memory 3072 -cores 2 -camera-back none -camera-front none >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          for i in {1..120}; do
+            kill -0 "$emulator_pid" 2>/dev/null || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 2
+          done
+          [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+          adb shell getprop ro.product.cpu.abilist
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell input keyevent 82
+          adb shell wm size 1080x2400
+          adb shell wm density 420
+          for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global "$setting" 0
+          done
+          adb install -r package/*.apk
+          python3 tests/android_window.py package/*.apk
+      - name: Save screen and measured button bounds
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Android-window-${{ github.run_id }}-${{ github.run_attempt }}
+          path: window/
+          if-no-files-found: ignore
+          retention-days: 14
