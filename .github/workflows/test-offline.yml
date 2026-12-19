@@ -2,7 +2,7 @@ name: Offline launcher on Android 11
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/test-offline.yml', 'offline/**', 'tests/offline_device.py']
+    paths: ['.github/workflows/test-offline.yml', 'offline/**', 'tests/offline_device.py', 'tests/check_bootstrap.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,12 +36,13 @@ jobs:
           export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/36.0.0:$PATH"
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar"
           cd offline
-          bash dex.sh
           mkdir -p testdata/Data testdata/Game testdata/Movies testbuild
           echo '{"test_only":true}' >testdata/manifest.json
           echo '{"test":"Русский текст"}' >testdata/Data/sample.json
           echo 'synthetic data' >testdata/Game/dummy.bin
           dd if=/dev/zero of=testdata/Movies/dummy.bin bs=1048576 count=32 status=none
+          python3 ../tests/check_bootstrap.py
+          bash dex.sh
           python3 bundle.py ../package/*.apk testdata testbuild/game-raw.apk
           bash sign.sh testbuild/test.apk testbuild
           javac -cp build/java -d build/java CheckOffline.java
