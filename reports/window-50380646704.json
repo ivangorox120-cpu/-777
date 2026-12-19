@@ -1,0 +1,40 @@
+{
+  "sha256": "3072a43b04d664804bda5ca20fdc17bf3205681f4a7171a8757aa625c580f4fd",
+  "api": "30",
+  "density": 420,
+  "buttons": {
+    "пропустить": {
+      "px": [
+        1083,
+        581,
+        1350,
+        707
+      ],
+      "dp": [
+        101.7,
+        48
+      ]
+    },
+    "подписаться на канал": {
+      "px": [
+        1350,
+        581,
+        1801,
+        707
+      ],
+      "dp": [
+        171.8,
+        48
+      ]
+    }
+  },
+  "skip_edge_tap_px": [
+    1093,
+    644
+  ],
+  "back_ignored": true,
+  "outside_ignored": true,
+  "skip_to_game_activity": true,
+  "game_data": false,
+  "tests_in_3d": false
+}

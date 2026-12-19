@@ -1,0 +1,29 @@
+{
+  "package": "com.refluxplayer.app",
+  "version": "0.2.2",
+  "launcher": "com.epicgames.unreal.SplashActivity",
+  "ue": "5.8.4",
+  "source_sha256": "c1f3dc59039b6a4d00b89b738239ba7d548dc01ad7a2cdde563b92d6334bfd5c",
+  "modified": [
+    "assets/main.obb.png",
+    "classes13.dex",
+    "classes15.dex"
+  ],
+  "unchanged_entries": 566,
+  "graphics": {
+    "overlay": "DrunkenGoddess/Content/Paks/DrunkenGoddess-Android_ASTC_1_P.pak",
+    "files": [
+      "DrunkenGoddess/Config/Android/AndroidDeviceProfiles.ini",
+      "DrunkenGoddess/Config/Android/AndroidEngine.ini",
+      "DrunkenGoddess/Config/Android/AndroidScalability.ini"
+    ],
+    "base_pak_sha256": "e73b96fafcd3f2a8ccfb9ca6f0a02d271976561fe8aa8b39d6936859f2268964",
+    "overlay_sha256": "fddc1013aebad2ae19a74d494a25384755760c3cc073de513acafab10235ee68"
+  },
+  "temporary_key": true,
+  "certificate_sha256": "31c8834a12f22bdeb4e1315cabce3a25abea12b9010e2de1b75d7946948f8c55",
+  "apk_sha256": "3072a43b04d664804bda5ca20fdc17bf3205681f4a7171a8757aa625c580f4fd",
+  "zipalign": "ok",
+  "signature": "ok",
+  "device_test": "not run"
+}
