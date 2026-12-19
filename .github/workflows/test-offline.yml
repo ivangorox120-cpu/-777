@@ -1,0 +1,98 @@
+name: Offline launcher on Android 11
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-offline.yml', 'offline/**', 'tests/offline_device.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    name: Two installs, first start and warm start (synthetic files only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+      ANDROID_EMULATOR_HOME: /home/runner/.android
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    steps:
+      - name: Checkout test harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Retrieve the reference empty player
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run download 50380405153 --name GusiGame-Android-optimized-test-50380405153-1 --dir package
+          echo "3072a43b04d664804bda5ca20fdc17bf3205681f4a7171a8757aa625c580f4fd  $(echo package/*.apk)" | sha256sum --check
+      - name: Build a test-only package with generated dummy bytes
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar"
+          cd offline
+          bash dex.sh
+          mkdir -p testdata/Data testdata/Game testdata/Movies testbuild
+          echo '{"test_only":true}' >testdata/manifest.json
+          echo '{"test":"Русский текст"}' >testdata/Data/sample.json
+          echo 'synthetic data' >testdata/Game/dummy.bin
+          dd if=/dev/zero of=testdata/Movies/dummy.bin bs=1048576 count=32 status=none
+          python3 bundle.py ../package/*.apk testdata testbuild/game-raw.apk
+          bash sign.sh testbuild/test.apk testbuild
+          javac -cp build/java -d build/java CheckOffline.java
+          java -cp build/java CheckOffline testbuild/test.apk testbuild/phone
+          diff -qr testdata testbuild/phone/Pack
+      - name: Provision Google Android system image with ARM translation
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          image='system-images;android-30;google_apis;x86_64'
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          for attempt in 1 2 3; do
+            if "$sdk/sdkmanager" --install "$image" "emulator" "platform-tools" > "$RUNNER_TEMP/sdk.log"; then break; fi
+            sleep 3
+          done
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd="$ANDROID_AVD_HOME/dialog.avd"
+          echo no | "$sdk/avdmanager" create avd --force -n dialog -k "$image" -d pixel_4 -p "$avd"
+          test -e "$avd/config.ini"
+          if [[ ! -s "$ANDROID_AVD_HOME/dialog.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$avd" > "$ANDROID_AVD_HOME/dialog.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+      - name: Check coexistence, native dialog and Android app storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd dialog -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -no-metrics -memory 3072 -cores 2 -camera-back none -camera-front none >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          for i in {1..120}; do
+            kill -0 "$emulator_pid" 2>/dev/null || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 2
+          done
+          [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+          adb shell getprop ro.product.cpu.abilist
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell input keyevent 82
+          adb shell wm dismiss-keyguard || true
+          adb shell wm size 1080x2400
+          adb shell wm density 420
+          for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global "$setting" 0
+          done
+          adb install -r package/*.apk
+          adb install -r offline/testbuild/test.apk
+          python3 tests/offline_device.py
+
