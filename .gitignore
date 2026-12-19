@@ -20,3 +20,14 @@ Pack/
 *.pak
 *.obb
 
+# Local-only sources and outputs
+*.7z.*
+*.zip
+Pack.new/
+Pack.tmp/
+offline/build/
+offline/testdata/
+offline/testbuild/
+*.pfx
+*.pem
+*.key

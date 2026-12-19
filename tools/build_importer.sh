@@ -10,9 +10,11 @@ stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
 git -C "$src" archive HEAD Importer Directory.Build.props | tar -xf - -C "$stage"
 patch -d "$stage" -p1 --fuzz=0 --batch --forward < "$here/importer-cli.patch"
+patch -d "$stage" -p1 --fuzz=0 --batch --forward < "$here/importer-linux.patch"
+cp "$here/LinuxMedia.cs" "$stage/Importer/"
 dotnet publish "$stage/Importer/Importer.csproj" -c Release -o "$dst" -p:UseAppHost=false -p:DebugType=none
-cp "$here/importer-cli.patch" "$dst/"
-printf '%s\n' 'GusiGame Linux CLI changes to Importer/Import.cs: added --help and an empty path check. See importer-cli.patch.' > "$dst/CHANGES.txt"
+cp "$here/importer-cli.patch" "$here/importer-linux.patch" "$here/LinuxMedia.cs" "$dst/"
+printf '%s\n' 'GusiGame Linux CLI changes to Importer/Import.cs: added --help and an empty path check. See importer-cli.patch. Video.cs now calls system FFmpeg (/usr/bin/ffmpeg with libx264) on Linux. See importer-linux.patch and LinuxMedia.cs.' > "$dst/CHANGES.txt"
 dotnet "$dst/RefluxImporter.dll" --help </dev/null > "$stage/help"
 grep -q 'Usage: dotnet RefluxImporter.dll' "$stage/help"
 rc=0

@@ -1,0 +1,16 @@
+diff --git a/Importer/Video.cs b/Importer/Video.cs
+index 2401074..a1b17a3 100644
+--- a/Importer/Video.cs
++++ b/Importer/Video.cs
+@@ -26,4 +26,5 @@ static unsafe class Video
+         if (HostBegin != null) HostEncode(frame, count, w, h, fps, outPath);
+         else if (OperatingSystem.IsMacOS()) MacEncode(frame, count, w, h, fps, outPath);
++        else if (OperatingSystem.IsLinux()) LinuxMedia.Encode(frame,count,w,h,fps,outPath);
+         else if (OperatingSystem.IsWindows()) Mf.Encode(frame, count, w, h, fps, outPath);
+         else throw new PlatformNotSupportedException("films are made on macOS or Windows");
+@@ -43,4 +44,5 @@ static unsafe class Video
+             AvConvert(src, preset, outPath);
+         }
++        else if (OperatingSystem.IsLinux()) LinuxMedia.Shrink(src,outPath,height);
+         else if (OperatingSystem.IsWindows()) Mf.Shrink(src, outPath, height);
+         else throw new PlatformNotSupportedException("films are made on macOS or Windows");
